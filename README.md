@@ -166,6 +166,7 @@ device. Always keep a copy of your stock `boot_a`.
 
 ## Credits
 
+- Maintained by [@sxc11451410086](https://github.com/sxc11451410086)
 - TWRP team for the recovery base
 - Everyone who reported the adb issue on ZTE/nubia SM8350 devices
 
