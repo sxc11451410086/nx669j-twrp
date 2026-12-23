@@ -3,6 +3,8 @@
 TWRP 3.7.1 recovery port for the **nubia RedMagic 6 (NX669J, SM8350, Android 12, A/B)** — with **working adb inside recovery**.
 
 The stock TWRP build for this device cannot bring up adb in recovery because of three overlapping problems in the USB gadget setup. This repo documents the root cause and ships the fix as a small ramdisk script (`usbup.sh`) plus a self-contained KernelSU/Magisk module that flashes the patched recovery image safely.
+<img width="1056" height="2336" alt="efe931b7f8ea789d972007e8d2dd4068" src="https://github.com/user-attachments/assets/2ab6c4b2-5a68-4c7f-93d3-f0df422a9ac1" />
+
 
 ---
 
