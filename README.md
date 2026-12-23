@@ -110,6 +110,45 @@ on boot
     start usbup
 ```
 
+## Data decryption and compatibility
+
+This recovery **can** decrypt the encrypted `userdata` on NX669J, but only under the
+conditions it was built and tested for.
+
+**How it works.** The image holds no disk keys. Like any device-specific TWRP, it asks
+the vendor `keymaster` HAL and `vold` (inside the stock `vendor` partition) to unwrap the
+FBE key from the TEE. Whether decryption succeeds therefore depends on the phone's
+`vendor` still being the one this TWRP was built against.
+
+**Expected to work**
+
+- NX669J on stock Android 12 firmware — original `vendor`, `system`-only OTA is fine.
+- `userdata` still encrypted by this device's own TEE (the default state).
+- You know the lock-screen PIN / pattern / password; TWRP asks for it on first entry.
+
+Verified on the author's device: `/sdcard` mounts with the full 97 GB `userdata` and
+`/data/adb/modules` is readable — if `userdata` were still encrypted, none of that
+would be accessible.
+
+> Unlocking the bootloader (mandatory before any boot image can be flashed) wipes
+> `userdata` and re-creates the FBE key on first boot. Boot into Android once and set
+> up a lock screen before entering TWRP, otherwise there is nothing to decrypt yet.
+
+**Expected to fail**
+
+- Custom ROM, or a replaced / patched `vendor` (different `keymaster` version or interface).
+- An OTA that bumped the Android major version and therefore replaced the `vendor` image.
+- `userdata` previously formatted or re-encrypted by another recovery or tool.
+- A different model (6 Pro / 6S Pro). Do not flash this image on other devices at all.
+- Forgotten lock-screen credential.
+
+**What failure looks like.** TWRP prompts for the password and rejects it, or `/sdcard`
+shows 0 bytes and no files. `twrp decrypt <password>` is the only thing left to try;
+otherwise the only way in is formatting `userdata`, **which erases everything**.
+
+**Scope.** Built and tested for NX669J only (SM8350, Android 12, A/B). Because it borrows
+the stock `vendor` blobs, treat any `vendor` change as a new and untested case.
+
 ## Known limitations
 
 - adbd in this TWRP build only handles `adb`, not `mtp` — MTP is not available
