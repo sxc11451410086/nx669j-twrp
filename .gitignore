@@ -1,0 +1,7 @@
+*.img
+*.zip
+录像/
+_bin/
+_tmp_pull/
+.DS_Store
+Thumbs.db

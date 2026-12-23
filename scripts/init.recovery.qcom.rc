@@ -1,0 +1,23 @@
+on init
+    exec - root root -- /system/bin/sh /system/bin/kmprep.sh
+    write /sys/class/backlight/panel0-backlight/brightness 200
+    setprop sys.usb.configfs 1
+
+service usbup /system/bin/sh /system/bin/usbup.sh
+    class main
+    oneshot
+    disabled
+
+on boot
+    start usbup
+    exec - root root -- /system/bin/sh /system/bin/twrp_perf.sh
+
+on property:init.svc.recovery=running
+    start usbup
+    exec - root root -- /system/bin/sh /system/bin/twrp_perf.sh
+
+service rt_init /system/bin/sh /system/bin/rt_init.sh
+    class main
+    user root
+    group root system
+    oneshot

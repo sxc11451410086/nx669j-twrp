@@ -1,0 +1,38 @@
+#!/sbin/sh
+
+#################
+# Initialization
+#################
+
+umask 022
+
+ui_print() { echo "$1"; }
+
+#########################
+# Fallback: 非 Magisk 环境（如 TWRP 直接刷）
+#########################
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+if [ ! -f /data/adb/magisk/util_functions.sh ]; then
+  DEST=/data/adb/modules/fastbootd_switch
+  ui_print "- 没找到 Magisk，手工布置到 $DEST"
+  mkdir -p $DEST
+  unzip -o "$ZIPFILE" "module.prop" "action.sh" "README.txt" "customize.sh" -d $DEST >/dev/null 2>&1
+  chmod 755 $DEST/action.sh 2>/dev/null
+  chmod 644 $DEST/module.prop 2>/dev/null
+  ui_print "- 完成，重启后到模块列表点「操作」"
+  exit 0
+fi
+
+#########################
+# Magisk 标准安装
+#########################
+
+. /data/adb/magisk/util_functions.sh
+
+install_module
+exit 0
